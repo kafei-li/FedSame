@@ -1,0 +1,66 @@
+# 数据集配置
+data:
+  type: "celeba"
+  data_dir: "data/celeba"
+  num_clients: 10                 # 客户端数量
+  num_tasks: 10                   # 任务数量 (40->20，减半加速)
+  min_tasks_per_client: 3         # 每客户端最少任务数
+  max_tasks_per_client: 5         # 每客户端最多任务数
+  batch_size: 320                 # 批大小 (128->320，充分利用GPU)
+  seed: 42                        # 随机种子
+
+# 模型配置
+model:
+  type: "resnet18_celeba"
+  num_tasks: 10                   # 20个二元属性任务
+  freeze_layers: 16               # 冻结ResNet-18的前16层
+  pretrained: true                # 使用预训练权重
+
+# FedSame配置
+fedsame:
+  alpha_prior: 2.0                # Beta先验α参数
+  beta_prior: 2.0                 # Beta先验β参数
+  observation_impact: 0.8         # 观测影响因子 m
+  epsilon: 1.0e-6                 # 平滑项
+
+# 训练配置
+training:
+  num_rounds: 20                  # 训练轮数 (200->60，足够收敛)
+  local_epochs: 1                 # 本地训练轮数
+  learning_rate: 0.01             # 学习率
+  lr_scheduler: "cosine"          # 学习率调度器
+  optimizer: "sgd"                # 优化器
+  client_fraction: 0.5            # 每轮参与的客户端比例 (10个客户端)
+
+# 评估配置（三层评估策略）
+evaluation:
+  eval_frequency: 20              # 完整评估频率 (每20轮)
+  quick_eval: true                # 启用快速评估（每轮）
+  quick_eval_samples: 100         # 快速评估每客户端采样数
+  save_heatmaps: true             # 是否保存热力图
+  save_plots: true                # 是否保存曲线图
+
+# 输出配置
+output:
+  exp_name: "fedsame_celeba_fast" # 实验名称
+  save_dir: "outputs/celeba"      # 输出目录
+  save_model: true                # 是否保存模型
+  save_frequency: 30              # 模型保存频率 (第30和60轮)
+  log_frequency: 5                # 日志输出频率
+
+# 设备配置
+device: "cuda:2"                  # 计算设备（使用GPU 2，显存充足）
+num_workers: 4                    # 数据加载器工作线程数
+
+# CelebA特定设置
+celeba:
+  image_size: 224                 # 图片大小
+  normalize_mean: [0.485, 0.456, 0.406]  # ImageNet均值
+  normalize_std: [0.229, 0.224, 0.225]   # ImageNet标准差
+
+# 性能预估
+# - 训练速度: ~10分钟/轮 (batch 320加速)
+# - 快速评估: ~3分钟/轮 (只评估参与客户端+采样)
+# - 完整评估: ~25分钟 (每20轮，共3次)
+# - 总时间: 60×10 + 60×3 + 3×25 = 855分钟 ≈ 14.3小时
+# - 显存使用: ~12GB (batch 320)

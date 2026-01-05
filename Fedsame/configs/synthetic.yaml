@@ -1,0 +1,52 @@
+# 数据集配置
+data:
+  type: "synthetic"
+  num_tasks: 4                    # 任务数量
+  num_clients: 20                 # 客户端数量 (每任务5个)
+  samples_per_client: 500         # 每客户端样本数
+  input_dim: 3                    # 输入维度
+  num_classes: 2                  # 分类类别数
+  alpha_dirichlet: 0.1            # Dirichlet参数 (控制Non-IID程度)
+  test_split: 0.2                 # 测试集比例
+  seed: 42                        # 随机种子
+
+# 模型配置
+model:
+  type: "simple_cnn"
+  hidden_dim: 64                  # 隐藏层维度
+
+# FedSame配置
+fedsame:
+  alpha_prior: 2.0                # Beta先验α参数
+  beta_prior: 2.0                 # Beta先验β参数
+  observation_impact: 10.0        # 观测影响因子 m
+  epsilon: 1.0e-6                 # 平滑项
+
+# 训练配置
+training:
+  num_rounds: 200                 # 训练轮数
+  local_epochs: 5                 # 本地训练轮数
+  learning_rate: 0.01             # 学习率
+  lr_scheduler: "cosine"          # 学习率调度器 (cosine衰减)
+  optimizer: "sgd"                # 优化器
+  client_fraction: 0.8            # 每轮参与的客户端比例
+  batch_size: 32                  # 批大小
+
+# 评估配置
+evaluation:
+  eval_frequency: 5               # 评估频率(每N轮)
+  compute_similarity: true        # 是否计算与Ω_true的相似度
+  save_heatmaps: true             # 是否保存热力图
+  save_plots: true                # 是否保存曲线图
+
+# 输出配置
+output:
+  exp_name: "fedsame_synthetic"   # 实验名称
+  save_dir: "outputs/synthetic"   # 输出目录
+  save_model: true                # 是否保存模型
+  save_frequency: 50              # 模型保存频率
+  log_frequency: 10               # 日志输出频率
+
+# 设备配置
+device: "cuda:0"                  # 计算设备 (cuda:0 或 cpu)
+num_workers: 4                    # 数据加载器工作线程数

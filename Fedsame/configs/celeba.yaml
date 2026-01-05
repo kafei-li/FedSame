@@ -1,0 +1,57 @@
+# 数据集配置
+data:
+  type: "celeba"
+  data_dir: "data/celeba"
+  num_clients: 20                 # 客户端数量（测试用：100->20节省80%内存）
+  num_tasks: 40                   # 任务数量 (40个属性)
+  min_tasks_per_client: 3         # 每客户端最少任务数
+  max_tasks_per_client: 5         # 每客户端最多任务数
+  batch_size: 128                 # 批大小 (加速: 32->128)
+  seed: 42                        # 随机种子
+
+# 模型配置
+model:
+  type: "resnet18_celeba"
+  num_tasks: 40                   # 40个二元属性任务
+  freeze_layers: 16               # 冻结ResNet-18的前16层
+  pretrained: true                # 使用预训练权重
+
+# FedSame配置
+fedsame:
+  alpha_prior: 2.0                # Beta先验α参数
+  beta_prior: 2.0                 # Beta先验β参数
+  observation_impact: 0.8         # 观测影响因子 m (优化后的值)
+  epsilon: 1.0e-6                 # 平滑项
+
+# 训练配置
+training:
+  num_rounds: 200                 # 训练轮数
+  local_epochs: 1                 # 本地训练轮数 (加速: 5->1)
+  learning_rate: 0.01             # 学习率
+  lr_scheduler: "cosine"          # 学习率调度器 (cosine衰减)
+  optimizer: "sgd"                # 优化器
+  client_fraction: 0.5            # 每轮参与的客户端比例 (加速: 80%->50%)
+
+# 评估配置
+evaluation:
+  eval_frequency: 5               # 评估频率(每N轮)
+  save_heatmaps: true             # 是否保存热力图
+  save_plots: true                # 是否保存曲线图
+
+# 输出配置
+output:
+  exp_name: "fedsame_celeba"      # 实验名称
+  save_dir: "outputs/celeba"      # 输出目录
+  save_model: true                # 是否保存模型
+  save_frequency: 50              # 模型保存频率
+  log_frequency: 10               # 日志输出频率
+
+# 设备配置
+device: "cuda:0"                  # 计算设备 (cuda:0 或 cpu)
+num_workers: 4                    # 数据加载器工作线程数
+
+# CelebA特定设置
+celeba:
+  image_size: 224                 # 图片大小
+  normalize_mean: [0.485, 0.456, 0.406]  # ImageNet均值
+  normalize_std: [0.229, 0.224, 0.225]   # ImageNet标准差
